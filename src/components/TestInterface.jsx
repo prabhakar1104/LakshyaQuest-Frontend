@@ -142,13 +142,13 @@ const TestInterface = ({ questions: propsQuestions, topic: propsTopic, timePerQu
 
     if (propsQuestions && propsQuestions.length > 0) {
       setQuestions(propsQuestions);
-      setTopic(propsTopic || "AI Generated Test");
+      setTopic(propsTopic || "Assessment");
     } else if (
       location.state?.questions &&
       location.state.questions.length > 0
     ) {
       setQuestions(location.state.questions);
-      setTopic(location.state.topic || "Syllabus-based Test");
+      setTopic(location.state.topic || "Assessment");
       setSyllabusId(location.state.syllabusId || null);
     } else {
       toast.error("No questions found. Please generate a test first.");
@@ -281,7 +281,7 @@ const TestInterface = ({ questions: propsQuestions, topic: propsTopic, timePerQu
 
     try {
       const payload = {
-        topic: topic || "AI Generated Test",
+        topic: topic || "Assessment",
         totalQuestions: questions.length,
         correctAnswers: correct,
         weakTopics: tempWeakAreas,
@@ -320,7 +320,7 @@ const TestInterface = ({ questions: propsQuestions, topic: propsTopic, timePerQu
 
     try {
       const payload = {
-        topic: topic || "AI Generated Test",
+        topic: topic || "Assessment",
         totalQuestions: questions.length,
         correctAnswers: correct,
         weakTopics: tempWeakAreas,
@@ -378,11 +378,11 @@ const TestInterface = ({ questions: propsQuestions, topic: propsTopic, timePerQu
     const isReviewed = reviewMarked[index];
     const isVisited = visited[index];
 
-    if (isReviewed && isAnswered) return "bg-[#9333EA] text-white";
-    if (isReviewed) return "bg-[#9333EA] text-white";
-    if (isAnswered) return "bg-[#16A34A] text-white";
-    if (isVisited) return "bg-[#DC2626] text-white";
-    return "bg-[#F8FAFC] text-slate-700 border border-[#E2E8F0]";
+    if (isReviewed && isAnswered) return "bg-[#5c2e91] text-white border-transparent"; 
+    if (isReviewed) return "bg-[#e28743] text-white border-transparent"; 
+    if (isAnswered) return "bg-[#5cb85c] text-white border-transparent"; 
+    if (isVisited) return "bg-[#d9534f] text-white border-transparent"; 
+    return "bg-white text-gray-700 border border-gray-300"; 
   };
 
   const getCounts = () => {
@@ -401,72 +401,64 @@ const TestInterface = ({ questions: propsQuestions, topic: propsTopic, timePerQu
   };
 
   if (questions.length === 0) {
-    return <div className="h-screen w-screen flex items-center justify-center bg-[#F8FAFC]">Loading...</div>;
+    return <div className="fixed inset-0 flex items-center justify-center bg-gray-100">Loading...</div>;
   }
 
   const counts = getCounts();
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#F8FAFC] flex flex-col font-sans select-none text-slate-800">
+    // 'fixed inset-0' is the magic class here. It pins the container to the 4 corners of the browser.
+    <div className="fixed inset-0 overflow-hidden bg-white flex flex-col font-sans select-none text-gray-800 text-sm">
       {!submitted ? (
         <>
-          {/* HEADER */}
-          <header className="h-[60px] bg-white border-b border-[#E2E8F0] px-6 flex items-center justify-between shrink-0 box-border">
-            <div className="flex flex-col">
-              <h1 className="text-[18px] font-bold text-slate-900 leading-tight uppercase tracking-wide">
-                {topic}
-              </h1>
-            </div>
-            <div className="flex items-center gap-6">
-              <div className="text-right">
-                <span className="text-sm font-semibold text-slate-500 block">Time Left</span>
-                <span className={`text-[20px] font-mono font-bold leading-none ${remainingSeconds <= 300 ? "text-[#DC2626]" : "text-slate-900"}`}>
-                  {formatTime(remainingSeconds)}
-                </span>
-              </div>
-            </div>
+          {/* Top Navbar */}
+          <header className="h-10 bg-[#333333] px-4 flex items-center shrink-0 text-white min-w-0">
+            <h1 className="font-semibold tracking-wide truncate w-full" title={topic}>{topic}</h1>
           </header>
 
-          {/* MAIN CONTENT AREA */}
-          <main className="flex-1 flex overflow-hidden">
+          {/* Section Bar */}
+          <div className="h-10 bg-[#1483c6] px-4 flex items-center justify-between shrink-0 text-white shadow-sm">
+            <div className="flex gap-2">
+              <span className="bg-[#0b5c8c] px-3 py-1 rounded-sm font-medium">Business 4.0</span>
+            </div>
+            <div className="font-semibold shrink-0">
+              Time Left : <span className="font-bold ml-1">{formatTime(remainingSeconds)}</span>
+            </div>
+          </div>
+
+          {/* MAIN CONTENT ROW */}
+          <main className="flex-1 flex overflow-hidden min-h-0 w-full">
             
-            {/* LEFT PANEL (75%) */}
-            <div className="w-3/4 flex flex-col border-r border-[#E2E8F0] bg-white">
+            {/* LEFT PANEL: Questions & Actions */}
+            <div className="flex-1 flex flex-col border-r border-gray-300 bg-white min-w-0 overflow-hidden">
               
-              {/* Question Header */}
-              <div className="h-[40px] bg-[#F8FAFC] border-b border-[#E2E8F0] px-6 flex items-center justify-between shrink-0">
-                <span className="font-bold text-[16px] text-slate-800">
-                  Question No. {currentQuestionIndex + 1}
-                </span>
-                <span className="text-sm text-slate-500 font-medium">
-                  Marks: +1, -0
-                </span>
+              {/* Question Info Bar */}
+              <div className="h-8 border-b border-gray-200 px-4 flex items-center justify-between shrink-0 text-xs text-gray-600 bg-gray-50">
+                <span className="font-bold text-gray-800 text-sm shrink-0">Question No. {currentQuestionIndex + 1}</span>
+                <span className="shrink-0 hidden sm:inline">Marks for correct answer: <span className="text-green-600">1</span> | Negative Marks: <span className="text-red-500">0</span></span>
               </div>
 
-              {/* Question Area */}
-              <div className="flex-1 overflow-y-auto px-8 py-6">
-                <div className="text-[18px] font-medium leading-relaxed text-slate-900 mb-8 whitespace-pre-wrap">
+              {/* Scrollable Question Content */}
+              <div className="flex-1 overflow-y-auto overflow-x-hidden p-6 min-h-0">
+                <div className="text-base text-gray-900 mb-6 font-medium whitespace-pre-wrap">
                   {questions[currentQuestionIndex].questionText}
                 </div>
 
-                <div className="flex flex-col gap-0">
+                <div className="flex flex-col gap-3 pl-2">
                   {questions[currentQuestionIndex].options.map((opt, i) => {
                     const optionLetter = getOptionLabel(opt, i);
                     const isSelected = answers[currentQuestionIndex] === optionLetter;
                     return (
-                      <label
-                        key={i}
-                        className={`flex items-start cursor-pointer py-3 px-2 border border-transparent hover:bg-slate-50 transition-colors ${isSelected ? 'bg-blue-50/50' : ''}`}
-                      >
+                      <label key={i} className="flex items-start cursor-pointer group">
                         <input
                           type="radio"
                           name={`q-${currentQuestionIndex}`}
                           value={optionLetter}
                           checked={isSelected}
                           onChange={() => handleOptionChange(currentQuestionIndex, optionLetter)}
-                          className="mt-1 w-4 h-4 text-[#2563EB] border-slate-400 focus:ring-[#2563EB] cursor-pointer"
+                          className="mt-1 w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 cursor-pointer shrink-0"
                         />
-                        <span className="ml-3 text-[16px] text-slate-800 leading-snug pt-[1px]">
+                        <span className="ml-3 text-sm text-gray-700 group-hover:text-black">
                           {normalizeOptionText(opt)}
                         </span>
                       </label>
@@ -475,97 +467,68 @@ const TestInterface = ({ questions: propsQuestions, topic: propsTopic, timePerQu
                 </div>
               </div>
 
-              {/* Action Buttons Footer */}
-              <div className="h-[64px] border-t border-[#E2E8F0] bg-white px-6 flex justify-between items-center shrink-0">
-                <div className="flex gap-3">
-                  <button
-                    onClick={handleMarkForReviewAndNext}
-                    className="px-4 py-2 bg-white border border-[#E2E8F0] text-slate-700 text-sm font-semibold rounded hover:bg-slate-50"
-                  >
+              {/* Footer Actions */}
+              <div className="h-14 border-t border-gray-300 bg-gray-50 px-4 flex items-center justify-between shrink-0 overflow-x-auto">
+                <div className="flex gap-2 shrink-0">
+                  <button onClick={handleMarkForReviewAndNext} className="px-4 py-1.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-sm shadow-sm transition-colors whitespace-nowrap">
                     Mark for Review & Next
                   </button>
-                  <button
-                    onClick={handleClearResponse}
-                    className="px-4 py-2 bg-white border border-[#E2E8F0] text-slate-700 text-sm font-semibold rounded hover:bg-slate-50"
-                  >
+                  <button onClick={handleClearResponse} className="px-4 py-1.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-sm shadow-sm transition-colors whitespace-nowrap">
                     Clear Response
                   </button>
-                  <button
-                    onClick={handlePreviousQuestion}
-                    disabled={currentQuestionIndex === 0}
-                    className="px-4 py-2 bg-white border border-[#E2E8F0] text-slate-700 text-sm font-semibold rounded hover:bg-slate-50 disabled:opacity-50"
-                  >
+                </div>
+                <div className="flex gap-2 shrink-0 ml-4">
+                  <button onClick={handlePreviousQuestion} disabled={currentQuestionIndex === 0} className="px-6 py-1.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 rounded-sm shadow-sm transition-colors disabled:opacity-50 whitespace-nowrap">
                     Previous
                   </button>
+                  <button onClick={handleSaveAndNext} className="px-6 py-1.5 bg-[#1483c6] text-white hover:bg-[#0f6a9e] rounded-sm shadow-sm transition-colors font-medium whitespace-nowrap">
+                    Save & Next
+                  </button>
                 </div>
-                <button
-                  onClick={handleSaveAndNext}
-                  className="px-8 py-2 bg-[#2563EB] text-white text-sm font-semibold rounded hover:bg-blue-700 transition-colors"
-                >
-                  Save & Next
-                </button>
               </div>
             </div>
 
-            {/* RIGHT PANEL (25%) - FIXED VERSION */}
-            <div className="w-1/4 flex flex-col bg-[#F8FAFC]">
+            {/* RIGHT PANEL: Palette & Submit */}
+            <div className="w-[300px] flex flex-col bg-[#e9ecef] shrink-0 overflow-hidden hidden md:flex">
               
-              {/* Palette Header - Topic Name */}
-              <div className="h-[40px] bg-[#2563EB] px-4 flex items-center shrink-0">
-                <span className="font-bold text-[14px] text-white uppercase truncate">
-                  {topic}
-                </span>
+              {/* Profile Box */}
+              <div className="p-3 border-b border-gray-300 bg-white shrink-0 flex items-center gap-3">
+                <div className="w-10 h-10 bg-gray-200 rounded-sm shrink-0 border border-gray-300"></div>
+                <span className="font-semibold text-gray-800 truncate">Candidate Info</span>
               </div>
 
-              {/* Palette Legend - Status Indicators */}
-              <div className="p-4 border-b border-[#E2E8F0] bg-white shrink-0">
-                <span className="text-sm font-bold text-slate-800 block mb-3">Question Status</span>
-                <div className="grid grid-cols-2 gap-y-3 gap-x-2 text-[12px] font-medium text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 flex items-center justify-center bg-[#16A34A] text-white rounded-sm text-[11px] font-bold">
-                      {counts.answered}
-                    </div>
-                    <span>Answered</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 flex items-center justify-center bg-[#DC2626] text-white rounded-sm text-[11px] font-bold">
-                      {counts.notAnswered}
-                    </div>
-                    <span>Not Answered</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 flex items-center justify-center bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700 rounded-sm text-[11px] font-bold">
-                      {counts.notVisited}
-                    </div>
-                    <span>Not Visited</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 flex items-center justify-center bg-[#9333EA] text-white rounded-sm text-[11px] font-bold">
-                      {counts.review}
-                    </div>
-                    <span>Marked for Review</span>
-                  </div>
+              {/* Legend Box */}
+              <div className="p-3 border-b border-gray-300 bg-[#f8f9fa] shrink-0 text-xs">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex items-center gap-2"><span className="w-6 h-6 rounded-t-full bg-[#5cb85c] text-white flex items-center justify-center font-bold shrink-0">{counts.answered}</span> Answered</div>
+                  <div className="flex items-center gap-2"><span className="w-6 h-6 rounded-b-full bg-[#d9534f] text-white flex items-center justify-center font-bold shrink-0">{counts.notAnswered}</span> Not Answered</div>
+                  <div className="flex items-center gap-2"><span className="w-6 h-6 bg-white border border-gray-300 text-gray-700 flex items-center justify-center font-bold shrink-0">{counts.notVisited}</span> Not Visited</div>
+                  <div className="flex items-center gap-2"><span className="w-6 h-6 rounded-full bg-[#e28743] text-white flex items-center justify-center font-bold shrink-0">{counts.review}</span> Marked for Review</div>
                 </div>
               </div>
 
-              {/* Palette Grid Header */}
-              <div className="px-4 pt-3 pb-1 shrink-0">
-                <span className="text-sm font-bold text-slate-800">Question Palette</span>
+              {/* Palette Label */}
+              <div className="h-8 bg-[#1483c6] text-white flex items-center px-3 font-semibold shrink-0">
+                Business 4.0
+              </div>
+              <div className="px-3 py-2 text-xs font-semibold text-gray-700 shrink-0">
+                Choose a Question
               </div>
 
-              {/* Palette Grid */}
-              <div className="flex-1 overflow-y-auto px-4 pb-4 custom-scrollbar">
-                <div className="grid grid-cols-4 gap-2 lg:grid-cols-5">
+              {/* Scrollable Palette Grid */}
+              <div className="flex-1 overflow-y-auto px-3 pb-3 min-h-0">
+                <div className="grid grid-cols-4 gap-2">
                   {questions.map((_, index) => {
                     const isCurrent = currentQuestionIndex === index;
                     return (
                       <button
                         key={index}
                         onClick={() => setCurrentQuestionIndex(index)}
-                        className={`w-[40px] h-[36px] flex items-center justify-center text-[13px] font-semibold rounded-sm transition-all
+                        className={`w-10 h-10 flex items-center justify-center font-bold shadow-sm transition-all
                           ${getPaletteStatus(index)}
-                          ${isCurrent ? "ring-2 ring-offset-1 ring-[#2563EB]" : ""}
+                          ${isCurrent ? "ring-2 ring-black border-transparent" : ""}
                         `}
+                        style={{ clipPath: "polygon(10% 0, 90% 0, 100% 10%, 100% 90%, 90% 100%, 10% 100%, 0 90%, 0 10%)" }}
                       >
                         {index + 1}
                       </button>
@@ -574,13 +537,13 @@ const TestInterface = ({ questions: propsQuestions, topic: propsTopic, timePerQu
                 </div>
               </div>
 
-              {/* Submit Button Section */}
-              <div className="p-4 border-t border-[#E2E8F0] bg-white shrink-0">
+              {/* Submit Footer */}
+              <div className="p-3 border-t border-gray-300 bg-[#dae0e5] shrink-0 flex justify-center">
                 <button
                   onClick={handleSubmit}
-                  className="w-full py-3 bg-[#16A34A] text-white text-[16px] font-bold rounded hover:bg-green-700 transition-colors uppercase tracking-wide"
+                  className="px-8 py-1.5 bg-[#1483c6] text-white hover:bg-[#0f6a9e] rounded-sm font-medium transition-colors w-full"
                 >
-                  Submit Exam
+                  Submit
                 </button>
               </div>
             </div>
@@ -588,7 +551,7 @@ const TestInterface = ({ questions: propsQuestions, topic: propsTopic, timePerQu
           </main>
         </>
       ) : (
-        <div className="h-screen overflow-y-auto">
+        <div className="h-full w-full overflow-y-auto">
           <TestResults
             score={score}
             questions={questions}
